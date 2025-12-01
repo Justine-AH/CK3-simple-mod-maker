@@ -106,9 +106,9 @@ class CK3EventApp:
             self.tree.delete(item)
 
         for filename in self.event_files:
-            parent_id = self.tree.insert("", "end", text=filename, open=False)
+            parent_id = self.tree.insert("", "end", text=filename, values=("file", filename), open=False)
             for event_id, event_block in self.event_files[filename].items():
-                self.tree.insert(parent_id, "end", text=event_id, values=("event", event_block["id"], filename))
+                self.tree.insert(parent_id, "end", text=event_id, values=("event", filename, event_block["id"]))
 
     def refresh_events(self):
         event_files = self.load_event_files(self.events_dir_var.get())
@@ -255,8 +255,8 @@ class CK3EventApp:
         if values[0] != "event":
             return
 
-        event_id: str = values[1]
-        filename: str = values[2]
+        filename: str = values[1]
+        event_id: str = values[2]
 
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
 
