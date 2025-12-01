@@ -277,11 +277,21 @@ class CK3EventApp:
             frame = ttk.LabelFrame(self.inner_frame, text=key.capitalize())
             frame.pack(fill="both", expand=False)
 
-            tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
-            tree.pack(fill="x", expand=False)
+            if key == "options":
+                for i, option in enumerate(text):
+                    frame = ttk.LabelFrame(frame, text=f"Option #{i+1}")
+                    frame.pack(fill="both", expand=False)
+                    tree = ttk.Treeview(frame, show="tree", height=len(str(option).splitlines()))
+                    tree.pack(fill="x", expand=False)
+                    for line in str(option).splitlines():
+                        tree.insert("", "end", text=line)
+            else:
+                tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
+                tree.pack(fill="x", expand=False)
+                for line in str(text).splitlines():
+                    tree.insert("", "end", text=line)
+                        
 
-            for line in str(text).splitlines():
-                tree.insert("", "end", text=line)
                 
     def _destroy_inner_frame(self):
         if self.inner_frame is not None:
