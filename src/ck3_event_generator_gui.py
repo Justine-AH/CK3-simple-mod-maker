@@ -18,12 +18,15 @@ class CK3EventApp:
         self.event_files: dict[str, dict[str, dict[str, Any]]] = {}
         
         self.tree: ttk.Treeview | None = None
-        self.block_container: tk.Frame | None = None
+        self.block_container: tk.Canvas | None = None
+        self.inner_frame: ttk.Frame | None = None
         
         self._build_gui()
         self._build_menu()
         
-        self.load_event_folder(initial_dir="./events")
+        # debug stuff
+        # self.load_event_folder(initial_dir="./events")
+        # self.render_event_blocks("pregnancy_events.txt", "pregnancy.0001")
         
     def run(self):
         self.root.mainloop()
@@ -253,6 +256,7 @@ class CK3EventApp:
         values = self.tree.item(item_id, "values") # event block
         
         if values[0] != "event":
+            self._destroy_inner_frame()
             return
 
         filename: str = values[1]
@@ -260,8 +264,29 @@ class CK3EventApp:
 
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
 
-        # self.block_container.delete("1.0", "end")
-        # self.block_container.insert("1.0", event_block[0])
+        self.render_event_blocks(filename, event_id)
+        
+    def render_event_blocks(self, filename: str, event_id: str):
+        self._destroy_inner_frame()
+
+        # Render each block dynamically
+        for key, text in self.event_files[filename][event_id].items():
+            if text is None or text == []:
+                continue
+            
+            frame = ttk.LabelFrame(self.inner_frame, text=key.capitalize())
+            frame.pack(fill="both", expand=False)
+
+            tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
+            tree.pack(fill="x", expand=False)
+
+            for line in str(text).splitlines():
+                tree.insert("", "end", text=line)
+                
+    def _destroy_inner_frame(self):
+        if self.inner_frame is not None:
+            for child in self.inner_frame.winfo_children():
+                child.destroy()
 
     def _build_gui(self):
         main_pane = tk.PanedWindow(
@@ -320,18 +345,36 @@ class CK3EventApp:
         ).grid(row=3, column=0, sticky="w")
 
         # ROW 4
-        self.block_container = tk.Frame(
-            main_content, 
-            height=20
+        self.block_container = tk.Canvas(
+            main_content,
+            background="white",
+            borderwidth=1,
+            highlightthickness=0
         )
         self.block_container.grid(row=4, column=0, sticky="nsew")
 
         main_content.rowconfigure(4, weight=1)
 
-        # scrollbar = ttk.Scrollbar(main_content, orient="vertical", command=self.block_container.yview)
-        # scrollbar.grid(row=4, column=1, sticky="ns")
-        # self.block_container.configure(yscrollcommand=scrollbar.set)
+        scrollbar = ttk.Scrollbar(main_content, orient="vertical", command=self.block_container.yview)
+        scrollbar.grid(row=4, column=1, sticky="ns")
+        self.block_container.configure(yscrollcommand=scrollbar.set)
+        
+        self.inner_frame = ttk.Frame(self.block_container)
+        self.block_window_id = self.block_container.create_window(
+            (0, 0), window=self.inner_frame, anchor="nw"
+        )
+        
+        def on_inner_config(event):
+            if self.block_container is not None:
+                self.block_container.configure(scrollregion=self.block_container.bbox("all"))
+        self.inner_frame.bind("<Configure>", on_inner_config)
 
+        def on_canvas_config(event):
+            if self.block_container is not None:
+                self.block_container.itemconfigure(self.block_window_id, width=event.width)
+        self.block_container.bind("<Configure>", on_canvas_config)
+
+        
         # ROW 5
         btn_frame = ttk.Frame(main_content)
         btn_frame.grid(row=5, column=0, sticky="e", pady=5)
