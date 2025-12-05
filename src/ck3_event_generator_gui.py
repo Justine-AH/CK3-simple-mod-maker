@@ -26,7 +26,7 @@ class CK3EventApp:
         
         # debug stuff
         # self.load_event_folder(initial_dir="./events")
-        # self.render_event_blocks("pregnancy_events.txt", "pregnancy.0001")
+        # self.render_event_blocks("birth_events.txt", "birth.0002")
         
     def run(self):
         self.root.mainloop()
@@ -136,22 +136,22 @@ class CK3EventApp:
             return {}
 
         # 1) Detect header and event id
-        pattern = re.compile(r'^\s*([A-Za-z0-9_]+\.[0-9]+)\s*=\s*\{')
-        m = pattern.match(lines[0])
+        event_header_pattern = re.compile(r'^\s*([A-Za-z0-9_]+\.[0-9]+)\s*=\s*\{')
+        m = event_header_pattern.match(lines[0])
         if not m:
             raise ValueError("Not a valid event header: " + lines[0])
         event_id = m.group(1)
 
         depth = 0
-        trigger_block = None
-        immediate_block = None
-        options = []
-        title = None
-        desc = None
+        
+        event_blocks: dict[str, Any] = {}
+        event_blocks["id"] = event_id
 
         i = 0
         n = len(lines)
 
+        option_counter = 0
+        
         while i < n:
             line = lines[i]
             stripped = line.strip()
@@ -159,56 +159,33 @@ class CK3EventApp:
             # compute depth for this line: we treat contents at current depth,
             # then update for next line
             current_depth = depth
-
             # ---------------- depth-1 stuff (inside event root) ----------------
             if current_depth == 1:
-                # TODO: Make it dynamic?
-                # Consider title and desc blocks
-                if stripped.startswith("title") and "{" in stripped:
-                    block_lines, new_i = self._collect_block(lines, i)
-                    title = "\n".join(block_lines)
-                    i = new_i
-                    # update depth based on last processed line
-                    depth += 1
-                    continue
-                elif stripped.startswith("title"):
-                    parts = stripped.split("=", 1)
-                    if len(parts) == 2:
-                        title = parts[1].strip()
-                if stripped.startswith("desc") and "{" in stripped:
-                    block_lines, new_i = self._collect_block(lines, i)
-                    desc = "\n".join(block_lines)
-                    i = new_i
-                    # update depth based on last processed line
-                    depth += 1
-                    continue
-                elif stripped.startswith("desc"):
-                    parts = stripped.split("=", 1)
-                    if len(parts) == 2:
-                        desc = parts[1].strip()
-
-                # Block starts: trigger, immediate, option
-                if stripped.startswith("trigger") and "{" in stripped:
-                    block_lines, new_i = self._collect_block(lines, i)
-                    trigger_block = "\n".join(block_lines)
-                    i = new_i
-                    # update depth based on last processed line
-                    depth += 1
-                    continue
-
-                if stripped.startswith("immediate") and "{" in stripped:
-                    block_lines, new_i = self._collect_block(lines, i)
-                    immediate_block = "\n".join(block_lines)
-                    i = new_i
-                    depth += 1
-                    continue
-
-                if stripped.startswith("option") and "{" in stripped:
-                    block_lines, new_i = self._collect_block(lines, i)
-                    options.append("\n".join(block_lines))
-                    i = new_i
-                    depth += 1
-                    continue
+                
+                pattern = re.compile(r"^([A-Za-z0-9_.]+)\s*=")
+                match = pattern.match(stripped)
+                
+                if match:
+                    key = match.group(1)
+                    if key == "option":
+                        option_counter += 1
+                        key = f"option_{option_counter}"
+                    
+                    if "{" in stripped:
+                        block_lines, new_i = self._collect_block(lines, i)
+                        event_blocks[key] = "\n".join(block_lines)
+                        i = new_i
+                        depth += stripped.count("{")
+                        depth -= stripped.count("}")
+                        continue
+                    else:
+                        parts = stripped.split("=", 1)
+                        if len(parts) == 2:
+                            event_blocks[key] = parts[1].strip()
+                        else:
+                            event_blocks[key] = None
+                        i += 1
+                        continue
 
             # ---------------- update depth for the next iteration ----------------
             depth += line.count("{")
@@ -219,26 +196,21 @@ class CK3EventApp:
             if depth == 0:
                 break
 
-        return {
-            "id": event_id,
-            "title": title,
-            "desc": desc,
-            "trigger": trigger_block,
-            "immediate": immediate_block,
-            "options": options,
-        }
+        return event_blocks
 
     def _collect_block(self, lines: list[str], start_idx: int):
         block_lines = []
         depth = 0
         i = start_idx
-
+        
         while i < len(lines):
             line = lines[i]
             block_lines.append(line)
             depth += line.count("{")
             depth -= line.count("}")
-            if depth == 0 and i > start_idx:
+            if depth == 0:
+                if i == start_idx: 
+                    i += 1
                 break
             i += 1
 
@@ -291,8 +263,6 @@ class CK3EventApp:
                 for line in str(text).splitlines():
                     tree.insert("", "end", text=line)
                         
-
-                
     def _destroy_inner_frame(self):
         if self.inner_frame is not None:
             for child in self.inner_frame.winfo_children():
