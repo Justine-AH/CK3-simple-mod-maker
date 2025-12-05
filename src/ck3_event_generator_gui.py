@@ -3,6 +3,7 @@ from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 import re
 from typing import Any
+from dialogs import modify_event_id_dialog
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "ck3templates" / "_events.info"
 
@@ -17,15 +18,23 @@ class CK3EventApp:
         self.event_info_file_label_var = tk.StringVar(value="(None)")
         self.event_files: dict[str, dict[str, dict[str, Any]]] = {}
         
+        self.current_event_file: str | None = None
+        self.current_event_id: str | None = None
+        
         self.tree: ttk.Treeview | None = None
         self.notebook: ttk.Notebook | None = None
+        
+        self.button_change_id: ttk.Button | None = None
         
         self._build_gui()
         self._build_menu()
         
         # debug stuff
-        # self.load_event_folder(initial_dir="./events")
-        # self.render_event_blocks("birth_events.txt", "birth.0002")
+        self.load_event_folder(initial_dir="./events")
+        self.render_event_blocks("birth_events.txt", "birth.0002")
+        self.event_info_file_label_var.set("birth_events.txt - birth.0002")
+        self.current_event_file = "birth_events.txt"
+        self.current_event_id = "birth.0002"
         
     def run(self):
         self.root.mainloop()
@@ -207,6 +216,7 @@ class CK3EventApp:
         
         event_blocks: dict[str, Any] = {}
         event_blocks["id"] = event_id
+        event_blocks["namespace"] = event_id.split(".")[0]
 
         i = 0
         n = len(lines)
@@ -295,7 +305,8 @@ class CK3EventApp:
         filename: str = values[1]
         event_id: str = values[2]
 
-        self.event_info_file_label_var.set(f"{filename} - {event_id}")
+        self.current_event_file = filename
+        self.current_event_id = event_id
 
         self.render_event_blocks(filename, event_id)
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
@@ -307,6 +318,14 @@ class CK3EventApp:
 
         for key, text in self.event_files[filename][event_id].items():
             if text is None or text == []:
+                continue
+            
+            if key == "id":
+                if self.button_change_id is not None:
+                    self.button_change_id.state(["!disabled"])
+                continue
+            
+            if key == "namespace":
                 continue
             
             frame = ttk.Frame(self.notebook)
@@ -324,6 +343,26 @@ class CK3EventApp:
             return
         for tab_id in self.notebook.tabs():
             self.notebook.forget(tab_id)
+            
+        if self.button_change_id is not None:
+            self.button_change_id.state(["disabled"])
+            
+        self.event_info_file_label_var.set(f"(None)")
+
+    def on_button_change_id(self):
+        # TODO: validation does not include checking for duplicates yet
+        # but maybe should allow that with a visual warning?
+        if self.current_event_id is None:
+            return
+        
+        event_id = self.current_event_id.split(".")
+        new_id = modify_event_id_dialog(self.root, event_id[0], event_id[1])
+        
+        if new_id is None or new_id == event_id[1]:
+            return
+        
+        new_event_id = f"{event_id[0]}.{new_id}"
+        # self.change_event_id(event_id, new_event_id)
 
     def _build_gui(self):
         main_pane = tk.PanedWindow(
@@ -374,6 +413,12 @@ class CK3EventApp:
             event_info, 
             textvariable = self.event_info_file_label_var
         ).grid(row=0, column=1, sticky="w")
+        
+        self.button_change_id = ttk.Button(event_info, text="Change Event ID", command=self.on_button_change_id)
+        self.button_change_id.grid(row=0, column=3, padx=(0, 5))
+        
+        if self.button_change_id is not None:
+            self.button_change_id.state(["disabled"])
         
         # ROW 3
         # ttk.Label(
