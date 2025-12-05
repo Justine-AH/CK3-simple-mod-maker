@@ -118,6 +118,15 @@ class CK3EventApp:
         if self.tree is None:
             return
         
+        expanded: set[str] = set()
+        for item in self.tree.get_children(""):
+            expanded |= self._collect_expanded_items(item)
+            
+        selected = None
+        sel = self.tree.selection()
+        if sel:
+            selected = self.tree.item(sel[0], "text")
+        
         for item in self.tree.get_children():
             self.tree.delete(item)
 
@@ -129,6 +138,59 @@ class CK3EventApp:
             for event_id, event_block in self.event_files[filename].items():
                 self.tree.insert(parent_id, "end", text=event_id, values=("event", filename, event_block["id"]))
 
+        for iid in self.tree.get_children(""):
+            self._restore_expanded_items(iid, expanded)
+
+        # ----------------------------
+        # 5. Restore selected item
+        # ----------------------------
+        if selected:
+            self._restore_selected_item(selected)
+            
+    def _collect_expanded_items(self, item) -> set[str]:
+        if self.tree is None:
+            return set()
+        
+        expanded: set[str] = set()
+        if self.tree.item(item, "open"):
+            expanded.add(self.tree.item(item, "text"))
+
+        for child in self.tree.get_children(item):
+            expanded |= self._collect_expanded_items(child)
+
+        return expanded
+    
+    def _restore_expanded_items(self, item, expanded_set):
+        if self.tree is None:
+            return
+        text = self.tree.item(item, "text")
+        if text in expanded_set:
+            self.tree.item(item, open=True)
+
+        for child in self.tree.get_children(item):
+            self._restore_expanded_items(child, expanded_set)
+            
+    def _restore_selected_item(self, target_text):
+        if self.tree is None:
+            return
+        for item in self.tree.get_children(""):
+            if self._try_select_item(item, target_text):
+                return
+
+    def _try_select_item(self, item, target_text):
+        if self.tree is None:
+            return
+        if self.tree.item(item, "text") == target_text:
+            self.tree.selection_set(item)
+            self.tree.see(item)
+            return True
+
+        for child in self.tree.get_children(item):
+            if self._try_select_item(child, target_text):
+                return True
+
+        return False
+        
     def _parse_event_sections(self, event_text: str):
         lines = event_text.splitlines()
         if not lines:
