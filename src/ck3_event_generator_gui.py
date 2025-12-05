@@ -125,9 +125,9 @@ class CK3EventApp:
             return
 
         for filename in self.event_files:
-            parent_id = self.tree.insert("", "end", text=filename, open=False)
+            parent_id = self.tree.insert("", "end", text=filename, values=("file", filename), open=False)
             for event_id, event_block in self.event_files[filename].items():
-                self.tree.insert(parent_id, "end", text=event_id, values=("event", event_block["id"], filename))
+                self.tree.insert(parent_id, "end", text=event_id, values=("event", filename, event_block["id"]))
 
     def _parse_event_sections(self, event_text: str):
         lines = event_text.splitlines()
