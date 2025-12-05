@@ -298,6 +298,7 @@ class CK3EventApp:
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
 
         self.render_event_blocks(filename, event_id)
+        self.event_info_file_label_var.set(f"{filename} - {event_id}")
     
     def render_event_blocks(self, filename: str, event_id: str):
         self._clear_notebook_tabs()
