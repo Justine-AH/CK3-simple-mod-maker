@@ -251,15 +251,6 @@ class CK3EventApp:
             
             self.notebook.add(frame, text=key.capitalize())
 
-            # if key == "options":
-            #     for i, option in enumerate(text):
-            #         frame = ttk.LabelFrame(frame, text=f"Option #{i+1}")
-            #         frame.pack(fill="both", expand=False)
-            #         tree = ttk.Treeview(frame, show="tree", height=len(str(option).splitlines()))
-            #         tree.pack(fill="x", expand=False)
-            #         for line in str(option).splitlines():
-            #             tree.insert("", "end", text=line)
-            # else:
             tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
             tree.pack(fill="x", expand=False)
             for line in str(text).splitlines():
@@ -270,29 +261,6 @@ class CK3EventApp:
             return
         for tab_id in self.notebook.tabs():
             self.notebook.forget(tab_id)
-
-    def _add_block_tab_text(self, key: str, text: str) -> None:
-        if self.notebook is None:
-            return
-
-        frame = ttk.Frame(self.notebook)
-        if key.startswith("option_"):
-            tab_title = key.replace("_", " ").title().replace("Option ", "Option #")
-        else:
-            tab_title = key.capitalize()
-        self.notebook.add(frame, text=tab_title)
-
-        frame.rowconfigure(0, weight=1)
-        frame.columnconfigure(0, weight=1)
-
-        txt = tk.Text(frame, wrap="none")
-        txt.grid(row=0, column=0, sticky="nsew")
-
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=txt.yview)
-        scroll.grid(row=0, column=1, sticky="ns")
-        txt.configure(yscrollcommand=scroll.set)
-
-        txt.insert("1.0", str(text))
 
     def _build_gui(self):
         main_pane = tk.PanedWindow(
@@ -345,10 +313,10 @@ class CK3EventApp:
         ).grid(row=0, column=1, sticky="w")
         
         # ROW 3
-        ttk.Label(
-            main_content, 
-            text="Event Block:"
-        ).grid(row=3, column=0, sticky="w")
+        # ttk.Label(
+        #     main_content, 
+        #     text="Event Block:"
+        # ).grid(row=3, column=0, sticky="w")
 
         # ROW 4
         self.notebook = ttk.Notebook(main_content)
