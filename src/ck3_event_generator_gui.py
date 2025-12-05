@@ -18,8 +18,7 @@ class CK3EventApp:
         self.event_files: dict[str, dict[str, dict[str, Any]]] = {}
         
         self.tree: ttk.Treeview | None = None
-        self.block_container: tk.Canvas | None = None
-        self.inner_frame: ttk.Frame | None = None
+        self.notebook: ttk.Notebook | None = None
         
         self._build_gui()
         self._build_menu()
@@ -228,7 +227,7 @@ class CK3EventApp:
         values = self.tree.item(item_id, "values") # event block
         
         if values[0] != "event":
-            self._destroy_inner_frame()
+            self._clear_notebook_tabs()
             return
 
         filename: str = values[1]
@@ -237,36 +236,63 @@ class CK3EventApp:
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
 
         self.render_event_blocks(filename, event_id)
-        
+    
     def render_event_blocks(self, filename: str, event_id: str):
-        self._destroy_inner_frame()
+        self._clear_notebook_tabs()
+        if self.notebook is None:
+            return
 
-        # Render each block dynamically
         for key, text in self.event_files[filename][event_id].items():
             if text is None or text == []:
                 continue
             
-            frame = ttk.LabelFrame(self.inner_frame, text=key.capitalize())
+            frame = ttk.Frame(self.notebook)
             frame.pack(fill="both", expand=False)
+            
+            self.notebook.add(frame, text=key.capitalize())
 
-            if key == "options":
-                for i, option in enumerate(text):
-                    frame = ttk.LabelFrame(frame, text=f"Option #{i+1}")
-                    frame.pack(fill="both", expand=False)
-                    tree = ttk.Treeview(frame, show="tree", height=len(str(option).splitlines()))
-                    tree.pack(fill="x", expand=False)
-                    for line in str(option).splitlines():
-                        tree.insert("", "end", text=line)
-            else:
-                tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
-                tree.pack(fill="x", expand=False)
-                for line in str(text).splitlines():
-                    tree.insert("", "end", text=line)
-                        
-    def _destroy_inner_frame(self):
-        if self.inner_frame is not None:
-            for child in self.inner_frame.winfo_children():
-                child.destroy()
+            # if key == "options":
+            #     for i, option in enumerate(text):
+            #         frame = ttk.LabelFrame(frame, text=f"Option #{i+1}")
+            #         frame.pack(fill="both", expand=False)
+            #         tree = ttk.Treeview(frame, show="tree", height=len(str(option).splitlines()))
+            #         tree.pack(fill="x", expand=False)
+            #         for line in str(option).splitlines():
+            #             tree.insert("", "end", text=line)
+            # else:
+            tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
+            tree.pack(fill="x", expand=False)
+            for line in str(text).splitlines():
+                tree.insert("", "end", text=line)
+
+    def _clear_notebook_tabs(self) -> None:
+        if self.notebook is None:
+            return
+        for tab_id in self.notebook.tabs():
+            self.notebook.forget(tab_id)
+
+    def _add_block_tab_text(self, key: str, text: str) -> None:
+        if self.notebook is None:
+            return
+
+        frame = ttk.Frame(self.notebook)
+        if key.startswith("option_"):
+            tab_title = key.replace("_", " ").title().replace("Option ", "Option #")
+        else:
+            tab_title = key.capitalize()
+        self.notebook.add(frame, text=tab_title)
+
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+
+        txt = tk.Text(frame, wrap="none")
+        txt.grid(row=0, column=0, sticky="nsew")
+
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=txt.yview)
+        scroll.grid(row=0, column=1, sticky="ns")
+        txt.configure(yscrollcommand=scroll.set)
+
+        txt.insert("1.0", str(text))
 
     def _build_gui(self):
         main_pane = tk.PanedWindow(
@@ -325,35 +351,10 @@ class CK3EventApp:
         ).grid(row=3, column=0, sticky="w")
 
         # ROW 4
-        self.block_container = tk.Canvas(
-            main_content,
-            background="white",
-            borderwidth=1,
-            highlightthickness=0
-        )
-        self.block_container.grid(row=4, column=0, sticky="nsew")
-
+        self.notebook = ttk.Notebook(main_content)
+        self.notebook.grid(row=4, column=0, sticky="nsew")
+        
         main_content.rowconfigure(4, weight=1)
-
-        scrollbar = ttk.Scrollbar(main_content, orient="vertical", command=self.block_container.yview)
-        scrollbar.grid(row=4, column=1, sticky="ns")
-        self.block_container.configure(yscrollcommand=scrollbar.set)
-        
-        self.inner_frame = ttk.Frame(self.block_container)
-        self.block_window_id = self.block_container.create_window(
-            (0, 0), window=self.inner_frame, anchor="nw"
-        )
-        
-        def on_inner_config(event):
-            if self.block_container is not None:
-                self.block_container.configure(scrollregion=self.block_container.bbox("all"))
-        self.inner_frame.bind("<Configure>", on_inner_config)
-
-        def on_canvas_config(event):
-            if self.block_container is not None:
-                self.block_container.itemconfigure(self.block_window_id, width=event.width)
-        self.block_container.bind("<Configure>", on_canvas_config)
-
         
         # ROW 5
         btn_frame = ttk.Frame(main_content)
