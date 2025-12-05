@@ -114,7 +114,7 @@ class CK3EventApp:
                 self.tree.insert(parent_id, "end", text=event_id, values=("event", filename, event_block["id"]))
 
     def refresh_events(self):
-        event_files = self.load_event_files(self.events_dir_var.get())
+        self.event_files = self.load_event_files(self.events_dir_var.get())
         
         if self.tree is None:
             return
