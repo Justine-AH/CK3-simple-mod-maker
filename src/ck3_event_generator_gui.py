@@ -277,8 +277,14 @@ class CK3EventApp:
         while i < len(lines):
             # removes comments
             # ? would cause an issue for # inside string literals but who would be that crazy?
-            line = lines[i].split("#")[0] 
-            block_lines.append(line)
+            line = lines[i].split("#")[0].strip()
+            
+            # remove the first opening brace and the header
+            if i == start_idx: 
+                line = line.split("{", 1)[1]
+                depth += 1
+            if line is not None:
+                block_lines.append(line)
             depth += line.count("{")
             depth -= line.count("}")
             if depth == 0:
@@ -286,6 +292,11 @@ class CK3EventApp:
                     i += 1
                 break
             i += 1
+            
+        # remove last character of the last line 
+        # which should logically be a closing brace 
+        # considering commewnts are removed right...?
+        block_lines[-1] = block_lines[-1][:-1] 
 
         return block_lines, i
 
