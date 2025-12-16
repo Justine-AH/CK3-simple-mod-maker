@@ -362,8 +362,59 @@ class CK3EventApp:
             return
         
         new_event_id = f"{event_id[0]}.{new_id}"
-        # self.change_event_id(event_id, new_event_id)
+        self.change_event_id(event_id, new_event_id)
 
+    def change_event_id(self, event_id: list[str], new_id: str):
+        self.refresh_events()
+        
+        filepath = self.get_filepath_by_namespace(event_id[0])
+        old_event_id = f"{event_id[0]}.{event_id[1]}"
+        
+        if filepath is None:
+            return
+        if filepath.name not in self.event_files:
+            return
+        if old_event_id not in self.event_files[filepath.name]:
+            return
+        
+        text = filepath.read_text(encoding="utf-8")
+        
+        # this only account for event header and not references
+        pattern = rf"\b{re.escape(old_event_id)}\s*=\s*\{{" 
+        replacement = f"{new_id} = {{"
+        new_text, count = re.subn(pattern, replacement, text, count=1)
+        # TODO: Account for all event references? not just in file?
+
+        if count == 0:
+            raise ValueError(f"Event ID {old_event_id} not found")
+
+        filepath.write_text(new_text, encoding="utf-8")
+        
+        self.refresh_events()
+        self.render_event_blocks(filepath.name, new_id)
+        self.event_info_file_label_var.set(f"{filepath} - {new_id}")
+        self.current_event_id = new_id
+        
+    def get_filepath_by_namespace(self, namespace: str) -> Path | None:
+        folder_path = Path(self.events_dir_var.get())
+
+        for file in folder_path.glob("*.txt"):
+            try:
+                text = file.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            
+            lines = text.splitlines()
+
+            for line in lines:
+                if line.strip().startswith("namespace"):
+                    parts = line.split("=", 1)
+                    if len(parts) == 2:
+                        ns = parts[1].strip()
+                        if ns == namespace.strip():
+                            return file
+        return None
+    
     def _build_gui(self):
         main_pane = tk.PanedWindow(
             self.root, 
