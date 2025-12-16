@@ -224,7 +224,7 @@ class CK3EventApp:
         option_counter = 0
         
         while i < n:
-            line = lines[i]
+            line = lines[i].split("#")[0]
             stripped = line.strip()
 
             # compute depth for this line: we treat contents at current depth,
@@ -275,7 +275,9 @@ class CK3EventApp:
         i = start_idx
         
         while i < len(lines):
-            line = lines[i]
+            # removes comments
+            # ? would cause an issue for # inside string literals but who would be that crazy?
+            line = lines[i].split("#")[0] 
             block_lines.append(line)
             depth += line.count("{")
             depth -= line.count("}")
