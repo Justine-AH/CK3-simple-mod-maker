@@ -4,7 +4,9 @@ from pathlib import Path
 import re
 from typing import Any
 from dialogs import modify_event_id_dialog
+import os
 
+DEV_FEATURES = os.getenv("DEV_FEATURES", "").lower() == "true"
 TEMPLATE_PATH = Path(__file__).resolve().parent / "ck3templates" / "_events.info"
 
 class CK3EventApp:
@@ -30,11 +32,12 @@ class CK3EventApp:
         self._build_menu()
         
         # debug stuff
-        self.load_event_folder(initial_dir="./events")
-        self.render_event_blocks("birth_events.txt", "birth.0002")
-        self.event_info_file_label_var.set("birth_events.txt - birth.0002")
-        self.current_event_file = "birth_events.txt"
-        self.current_event_id = "birth.0002"
+        if DEV_FEATURES:
+            self.load_event_folder(initial_dir="./events")
+            self.render_event_blocks("birth_events.txt", "birth.0002")
+            self.event_info_file_label_var.set("birth_events.txt - birth.0002")
+            self.current_event_file = "birth_events.txt"
+            self.current_event_id = "birth.0002"
         
     def run(self):
         self.root.mainloop()

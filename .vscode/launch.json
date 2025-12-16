@@ -10,7 +10,10 @@
             "request": "launch",
             "program": "${workspaceFolder}/src/ck3_event_generator_gui.py",
             "console": "integratedTerminal",
-            "justMyCode": false
+            "justMyCode": false,
+            "env": {
+                "DEV_FEATURES": "true"
+            }
         }
     ]
 }
