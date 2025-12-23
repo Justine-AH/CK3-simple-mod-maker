@@ -426,6 +426,11 @@ class CK3EventApp:
         if event_id not in self.event_files[filepath.name]:
             return
         
+        option_index = 0
+        if block.startswith('option'):
+            option_index = int(block.split('_')[1])
+            block = block.split('_')[0]
+            
         event_pattern = re.compile(rf'^\s*{re.escape(event_id)}\s*=\s*\{{')
         block_pattern = re.compile(rf'^\s*{re.escape(block)}\s*=\s*')
         text = filepath.read_text(encoding="utf-8")
@@ -443,6 +448,12 @@ class CK3EventApp:
                 event_found = True
             if event_found:
                 if block_match:
+                    if block == "option":
+                        if option_index == 1:
+                            block_found = True
+                        else:
+                            option_index -= 1
+                            continue
                     block_found = True
             if block_found:
                 start_index = i
