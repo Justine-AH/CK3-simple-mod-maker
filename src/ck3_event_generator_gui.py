@@ -463,24 +463,24 @@ class CK3EventApp:
         for i, line in enumerate(lines):
             event_match = event_pattern.match(line)
             block_match = block_pattern.match(line)
-            if event_match:
-                event_found = True
-            if event_found:
-                if block_match:
-                    if block == "option":
-                        if option_index == 1:
-                            block_found = True
-                        else:
-                            option_index -= 1
-                            continue
-                    block_found = True
-            if block_found:
-                start_index = i
-                if "{" in line:
-                    _, end_index = self._collect_block(lines, i)
-                    break
-                else:
-                    break
+            
+            if not event_found:
+                if event_pattern.match(line):
+                    event_found = True
+                continue
+            
+            if not block_match:
+                continue
+            
+            if block == "option":
+                if option_index != 1:
+                    option_index -= 1
+                    continue
+            
+            start_index = i
+            if "{" in line:
+                _, end_index = self._collect_block(lines, i)
+            break
 
         if start_index == 0:
             return
