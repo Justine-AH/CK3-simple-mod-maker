@@ -403,7 +403,7 @@ class CK3EventApp:
             )
             textbox.pack(fill="both", expand=True)
 
-            textbox.insert("1.0", str(text).strip())
+            textbox.insert("1.0", format_lines(text))
                 
             textbox.config(yscrollcommand=scrollbar.set)
             scrollbar.config(command=textbox.yview)
