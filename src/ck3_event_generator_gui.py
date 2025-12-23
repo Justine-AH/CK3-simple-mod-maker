@@ -365,7 +365,6 @@ class CK3EventApp:
             return
         
         self.current_tab = self.notebook.index("current")
-        print(f"self.current_tab: {self.current_tab}")
         
     def render_event_blocks(self, filename: str, event_id: str):
         self._clear_notebook_tabs()
@@ -606,12 +605,6 @@ class CK3EventApp:
         
         if self.button_change_id is not None:
             self.button_change_id.state(["disabled"])
-        
-        # ROW 3
-        # ttk.Label(
-        #     main_content, 
-        #     text="Event Block:"
-        # ).grid(row=3, column=0, sticky="w")
 
         # ROW 4
         self.notebook = ttk.Notebook(main_content)
@@ -622,9 +615,6 @@ class CK3EventApp:
         # ROW 5
         btn_frame = ttk.Frame(main_content)
         btn_frame.grid(row=5, column=0, sticky="e", pady=5)
-
-        # ttk.Button(btn_frame, text="New Event").grid(row=0, column=0, padx=(0, 5))
-        # ttk.Button(btn_frame, text="Save Changes").grid(row=0, column=1)
 
         main_pane.add(sidebar, minsize=100)
         main_pane.add(main_content, minsize=100)
