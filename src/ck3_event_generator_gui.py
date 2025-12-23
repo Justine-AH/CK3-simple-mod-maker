@@ -348,11 +348,22 @@ class CK3EventApp:
             frame.pack(fill="both", expand=False)
             
             self.notebook.add(frame, text=key.capitalize())
+            
+            scrollbar = ttk.Scrollbar(frame)
+            scrollbar.pack(side="right", fill="y")
 
-            tree = ttk.Treeview(frame, show="tree", height=len(str(text).splitlines()))
-            tree.pack(fill="x", expand=False)
-            for line in str(text).splitlines():
-                tree.insert("", "end", text=line)
+            textbox = tk.Text(
+                frame,
+                wrap="none",
+                undo=True,
+                font=("Consolas", 11)
+            )
+            textbox.pack(fill="both", expand=True)
+
+            textbox.insert("1.0", text)
+                
+            textbox.config(yscrollcommand=scrollbar.set)
+            scrollbar.config(command=textbox.yview)
 
     def _clear_notebook_tabs(self) -> None:
         if self.notebook is None:
