@@ -9,6 +9,33 @@ import os
 DEV_FEATURES = os.getenv("DEV_FEATURES", "").lower() == "true"
 TEMPLATE_PATH = Path(__file__).resolve().parent / "ck3templates" / "_events.info"
 
+def replace_lines(text: str, start_line: int, end_line: int, new_block: str):
+    lines = text.splitlines()
+    
+    if end_line == 0:
+        end_line = start_line+1
+    
+    lines[start_line:end_line] = format_lines(new_block).splitlines()
+    
+    return "\n".join(lines)
+
+def format_lines(text: str):
+    new_string = text.replace("{", "{\n").replace("}", "\n}")
+    level = 1
+    out = []
+
+    for line in new_string.splitlines():
+        line = line.strip()
+
+        if not line:
+            continue
+        
+        level -= line.count("}")
+        out.append(" " * (4 * level) + line)
+        level += line.count("{")
+
+    return "\n".join(out)
+
 class CK3EventApp:
     def __init__(self):
         self.root = tk.Tk()
@@ -349,6 +376,9 @@ class CK3EventApp:
             
             self.notebook.add(frame, text=key.capitalize())
             
+            btn_frame = ttk.Frame(frame)
+            btn_frame.pack(side="bottom", fill="both", expand=True)
+            
             scrollbar = ttk.Scrollbar(frame)
             scrollbar.pack(side="right", fill="y")
 
@@ -360,11 +390,78 @@ class CK3EventApp:
             )
             textbox.pack(fill="both", expand=True)
 
-            textbox.insert("1.0", text)
+            textbox.insert("1.0", str(text).strip())
                 
             textbox.config(yscrollcommand=scrollbar.set)
             scrollbar.config(command=textbox.yview)
+            
+            ttk.Button(
+                btn_frame, 
+                text=f"Save Changes", 
+                command=lambda k=key, t=textbox: self.change_event_block(event_id, k, t)
+            ).pack(side="right")
 
+    def change_event_block(self, event_id: str, block: str, textbox: tk.Text):
+        new_lines = textbox.get("1.0", "end-1c")
+        
+        namespace = event_id.split('.')[0]
+        filepath = self.get_filepath_by_namespace(namespace)
+        
+        if filepath is None:
+            return
+        if filepath.name not in self.event_files:
+            return
+        if event_id not in self.event_files[filepath.name]:
+            return
+        
+        event_pattern = re.compile(rf'^\s*{re.escape(event_id)}\s*=\s*\{{')
+        block_pattern = re.compile(rf'^\s*{re.escape(block)}\s*=\s*')
+        text = filepath.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        
+        event_found = False
+        block_found = False
+        
+        start_index, end_index = 0, 0
+        
+        for i, line in enumerate(lines):
+            event_match = event_pattern.match(line)
+            block_match = block_pattern.match(line)
+            if event_match:
+                event_found = True
+            if event_found:
+                if block_match:
+                    block_found = True
+            if block_found:
+                start_index = i
+                if "{" in line:
+                    _, end_index = self._collect_block(lines, i)
+                    break
+                else:
+                    break
+        
+        if start_index == 0:
+            return
+        
+        block_bool = "=" in new_lines
+        if block_bool:
+            new_lines = f"{block} = {{{new_lines}}}"
+        else:
+            new_lines = f"{block} = {new_lines}"
+        
+        print(f"new_lines: {new_lines}")
+        new_text = replace_lines(text, start_index, end_index, new_lines)
+        
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(new_text)
+        
+        self.refresh_all()
+    
+    def refresh_all(self):
+        self.refresh_events()
+        if self.current_event_file is not None and self.current_event_id is not None:
+            self.render_event_blocks(self.current_event_file, self.current_event_id)
+        
     def _clear_notebook_tabs(self) -> None:
         if self.notebook is None:
             return
@@ -417,8 +514,7 @@ class CK3EventApp:
 
         filepath.write_text(new_text, encoding="utf-8")
         
-        self.refresh_events()
-        self.render_event_blocks(filepath.name, new_id)
+        self.refresh_all()
         self.event_info_file_label_var.set(f"{filepath} - {new_id}")
         self.current_event_id = new_id
         
@@ -514,8 +610,8 @@ class CK3EventApp:
         btn_frame = ttk.Frame(main_content)
         btn_frame.grid(row=5, column=0, sticky="e", pady=5)
 
-        ttk.Button(btn_frame, text="New Event").grid(row=0, column=0, padx=(0, 5))
-        ttk.Button(btn_frame, text="Save Changes").grid(row=0, column=1)
+        # ttk.Button(btn_frame, text="New Event").grid(row=0, column=0, padx=(0, 5))
+        # ttk.Button(btn_frame, text="Save Changes").grid(row=0, column=1)
 
         main_pane.add(sidebar, minsize=100)
         main_pane.add(main_content, minsize=100)
