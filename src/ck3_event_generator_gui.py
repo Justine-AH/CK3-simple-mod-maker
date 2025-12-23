@@ -190,7 +190,8 @@ class CK3EventApp:
         if self.notebook is None:
             return
         
-        self.notebook.select(self.current_tab)
+        if self.current_tab is not None:
+            self.notebook.select(self.current_tab)
             
     def _collect_expanded_items(self, item) -> set[str]:
         if self.tree is None:
