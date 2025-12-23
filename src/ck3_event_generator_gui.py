@@ -456,12 +456,10 @@ class CK3EventApp:
         lines = text.splitlines()
 
         event_found = False
-        block_found = False
 
         start_index, end_index = 0, 0
 
         for i, line in enumerate(lines):
-            event_match = event_pattern.match(line)
             block_match = block_pattern.match(line)
             
             if not event_found:
@@ -487,9 +485,9 @@ class CK3EventApp:
 
         block_bool = "=" in new_lines
         if block_bool:
-            new_lines = f"{block} = {{{new_lines}}}"
+            new_lines = f"{block} = {{{new_lines.strip()}}}"
         else:
-            new_lines = f"{block} = {new_lines}"
+            new_lines = f"{block} = {new_lines.strip()}"
 
         new_text = replace_lines(text, start_index, end_index, new_lines)
 
