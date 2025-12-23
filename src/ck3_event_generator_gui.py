@@ -13,8 +13,9 @@ def replace_lines(text: str, start_line: int, end_line: int, new_block: str):
     lines = text.splitlines()
     
     if end_line == 0:
-        end_line = start_line+1
+        end_line = start_line
     
+    end_line += 1 #important so we target the lines properly
     lines[start_line:end_line] = format_lines(new_block).splitlines()
     
     return "\n".join(lines)
@@ -449,7 +450,6 @@ class CK3EventApp:
         else:
             new_lines = f"{block} = {new_lines}"
         
-        print(f"new_lines: {new_lines}")
         new_text = replace_lines(text, start_index, end_index, new_lines)
         
         with open(filepath, "w", encoding="utf-8") as f:
