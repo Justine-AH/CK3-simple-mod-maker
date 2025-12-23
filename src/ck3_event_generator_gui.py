@@ -51,6 +51,8 @@ class CK3EventApp:
         self.current_event_file: str | None = None
         self.current_event_id: str | None = None
         
+        self.current_tab: str | None = None
+        
         self.tree: ttk.Treeview | None = None
         self.notebook: ttk.Notebook | None = None
         
@@ -181,11 +183,14 @@ class CK3EventApp:
         for iid in self.tree.get_children(""):
             self._restore_expanded_items(iid, expanded)
 
-        # ----------------------------
-        # 5. Restore selected item
-        # ----------------------------
         if selected:
             self._restore_selected_item(selected)
+    
+    def restore_tab_selection(self):
+        if self.notebook is None:
+            return
+        
+        self.notebook.select(self.current_tab)
             
     def _collect_expanded_items(self, item) -> set[str]:
         if self.tree is None:
@@ -355,6 +360,13 @@ class CK3EventApp:
         self.render_event_blocks(filename, event_id)
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
     
+    def on_tab_changed(self, event):
+        if self.notebook is None:
+            return
+        
+        self.current_tab = self.notebook.index("current")
+        print(f"self.current_tab: {self.current_tab}")
+        
     def render_event_blocks(self, filename: str, event_id: str):
         self._clear_notebook_tabs()
         if self.notebook is None:
@@ -461,6 +473,7 @@ class CK3EventApp:
         self.refresh_events()
         if self.current_event_file is not None and self.current_event_id is not None:
             self.render_event_blocks(self.current_event_file, self.current_event_id)
+        self.restore_tab_selection()
         
     def _clear_notebook_tabs(self) -> None:
         if self.notebook is None:
@@ -617,6 +630,7 @@ class CK3EventApp:
         main_pane.add(main_content, minsize=100)
 
         self.tree.bind("<<TreeviewSelect>>", self.on_tree_select)
+        self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
         
     def _build_menu(self):
         menubar = tk.Menu(self.root)
