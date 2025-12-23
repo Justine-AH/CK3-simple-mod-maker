@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
+
 def modify_event_id_dialog(parent, namespace: str, current_id: str):
     win = tk.Toplevel(parent)
     validate = (win.register(lambda text: text.isdigit() or text == ""), "%P")
@@ -10,7 +11,7 @@ def modify_event_id_dialog(parent, namespace: str, current_id: str):
     win.maxsize(250, 120)
     win.geometry("400x200")
     win.grab_set()
-    
+
     win.columnconfigure(0, weight=1)
     win.columnconfigure(1, weight=1)
 
@@ -23,14 +24,14 @@ def modify_event_id_dialog(parent, namespace: str, current_id: str):
     event_id_field.grid(row=1, column=1, sticky="w", padx=5, pady=5)
 
     result = {"id": current_id}
-    
+
     btn_frame = ttk.Frame(win)
     btn_frame.grid(row=2, column=0, columnspan=2, pady=10)
-    
+
     def ok():
         result["id"] = event_id_field.get()
         win.destroy()
-        
+
     def cancel():
         event_id_field.delete(0, tk.END)
         win.destroy()
