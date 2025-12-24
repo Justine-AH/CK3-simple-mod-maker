@@ -3,7 +3,7 @@ import re
 
 class EventParser:
     
-    def _parse_event_sections(self, event_text: str):
+    def _parse_event_sections(self, event_text: str) -> dict[str, Any]:
         lines = event_text.splitlines()
         if not lines:
             return {}

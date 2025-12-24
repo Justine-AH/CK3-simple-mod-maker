@@ -1,20 +1,25 @@
 import tkinter as tk
 from pathlib import Path
+from typing import Any, TypeAlias
 from event_parser import EventParser
 from formatter import replace_lines
 import re
+
+type EventBlocks = dict[str, Any]
+type Events = dict[str, EventBlocks]
+type EventFolder = dict[str, Events]
 
 class EventRepository:
     def __init__(self, parser):
         self.parser: EventParser = parser
     
-    def load_event_files(self, folder: str) -> dict[str, dict[str, dict]]:
-        result: dict[str, dict[str, dict]] = {}
+    def load_event_files(self, folder: str) -> EventFolder:
+        result: EventFolder = {}
         folder_path = Path(folder)
         pattern = re.compile(r"^\s*([A-Za-z0-9_]+\.[0-9]+)\s*=\s*\{")
 
         for file in folder_path.glob("*.txt"):
-            event_ids = {}
+            events: Events = {}
             try:
                 text = file.read_text(encoding="utf-8")
             except Exception:
@@ -31,11 +36,11 @@ class EventRepository:
             for i, start in enumerate(match_indices):
                 end = match_indices[i + 1] if i + 1 < len(match_indices) else len(lines)
                 block = "\n".join(lines[start:end])
-                parsed: dict = self.parser._parse_event_sections(block)
-                event_ids[parsed["id"]] = parsed
+                parsed: EventBlocks = self.parser._parse_event_sections(block)
+                events[parsed["id"]] = parsed
 
-            if event_ids:
-                result[file.name] = event_ids
+            if events:
+                result[file.name] = events
 
         return result
 

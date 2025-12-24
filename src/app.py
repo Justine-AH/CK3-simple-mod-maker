@@ -6,12 +6,13 @@ from tkinter import filedialog
 from typing import Any
 from dialogs import modify_event_id_dialog
 import os
-from event_repository import EventRepository
+from event_repository import EventFolder, EventRepository
 from formatter import format_lines
 from event_parser import EventParser
 
 DEV_FEATURES = os.getenv("DEV_FEATURES", "").lower() == "true"
 TEMPLATE_PATH = Path(__file__).resolve().parent / "ck3templates" / "_events.info"
+
 class CK3EventApp:
     def __init__(self, repo: EventRepository):
         self.root = tk.Tk()
@@ -23,7 +24,7 @@ class CK3EventApp:
         
         self.events_dir_var = tk.StringVar(value="")
         self.event_info_file_label_var = tk.StringVar(value="(None)")
-        self.event_files: dict[str, dict[str, dict[str, Any]]] = {}
+        self.event_files: EventFolder = {}
 
         self.current_event_file: str | None = None
         self.current_event_id: str | None = None
