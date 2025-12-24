@@ -49,9 +49,9 @@ class EventRepository:
             return
 
         option_index = 0
-        if block.startswith("option"):
-            option_index = int(block.split("_")[1])
-            block = block.split("_")[0]
+        if block.startswith("option") or block.startswith("override_background"):
+            option_index = int(block.rsplit("_", 1)[1])
+            block = block.rsplit("_", 1)[0]
 
         event_pattern = re.compile(rf"^\s*{re.escape(event_id)}\s*=\s*\{{")
         block_pattern = re.compile(rf"^\s*{re.escape(block)}\s*=\s*")
@@ -73,7 +73,7 @@ class EventRepository:
             if not block_match:
                 continue
             
-            if block == "option":
+            if block == "option" or block == "override_background":
                 if option_index != 1:
                     option_index -= 1
                     continue

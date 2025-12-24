@@ -41,9 +41,9 @@ class EventParser:
 
                 if match:
                     key = match.group(1)
-                    if key == "option":
+                    if key == "option" or key == "override_background":
                         option_counter += 1
-                        key = f"option_{option_counter}"
+                        key = f"{key}_{option_counter}"
 
                     if "{" in stripped:
                         block_lines, new_i = self._collect_block(lines, i)
