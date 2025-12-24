@@ -11,7 +11,7 @@ def replace_lines(text: str, start_line: int, end_line: int, new_block: str):
     return "\n".join(lines)
 
 def format_lines(text: str):
-    new_string = text.replace("{", "{\n").replace("}", "\n}")
+    new_string = text.split("#")[0].replace("{", "{\n").replace("}", "\n}")
     level = 1
     out = []
 
