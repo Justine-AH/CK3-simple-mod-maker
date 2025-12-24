@@ -54,8 +54,11 @@ class CK3EventApp:
         if self.notebook is None:
             return
 
-        if self.current_tab is not None:
-            self.notebook.select(self.current_tab)
+        try:
+            if self.current_tab is not None:
+                self.notebook.select(self.current_tab)
+        except Exception:
+            return
 
     def _collect_expanded_items(self, item) -> set[str]:
         if self.tree is None:
@@ -138,13 +141,15 @@ class CK3EventApp:
         self.event_info_file_label_var.set(f"{filename} - {event_id}")
 
     def on_tab_changed(self, event):
-        if self.notebook is None:
-            return
+        pass
+        # if self.notebook is None:
+        #     return
 
-        try:
-            self.current_tab = self.notebook.index("current")
-        except Exception:
-            return
+        # try:
+        #     self.current_tab = self.notebook.index("current")
+        #     print(f"self: {self.current_tab}")
+        # except Exception:
+        #     return
 
     # On Button
     def on_button_save_changes(self, event_id: str, block: str, textbox: tk.Text):
@@ -263,6 +268,8 @@ class CK3EventApp:
                     event_id, k, t
                 ),
             ).pack(side="right")
+            
+        self._restore_tab_selection()
 
     def reload_tree(self):
         events_dir = self.events_dir_var.get()
@@ -305,10 +312,16 @@ class CK3EventApp:
             self._restore_selected_item(selected)
     
     def reload_all(self):
+        if self.notebook is not None:
+            try:
+                self.current_tab = self.notebook.index("current")
+                print(f"index: {self.current_tab}")
+            except Exception:
+                return
+        
         self.reload_tree()
         if self.current_event_file is not None and self.current_event_id is not None:
             self.load_event_blocks(self.current_event_file, self.current_event_id)
-        self._restore_tab_selection()
 
     # Dialog
     def load_event_template(self) -> str:
