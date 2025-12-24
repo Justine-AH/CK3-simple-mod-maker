@@ -13,6 +13,13 @@ from event_parser import EventParser
 DEV_FEATURES = os.getenv("DEV_FEATURES", "").lower() == "true"
 TEMPLATE_PATH = Path(__file__).resolve().parent / "ck3templates" / "_events.info"
 
+# TODO: Add event template
+# TODO: Effect and trigger dropdown
+# TODO: simple vs raw code mode tab
+# TODO: categorize tabs
+# TODO: localisation editor
+# TODO: add event blocks
+
 class CK3EventApp:
     def __init__(self, repo: EventRepository):
         self.root = tk.Tk()

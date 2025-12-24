@@ -9,6 +9,10 @@ type EventBlocks = dict[str, Any]
 type Events = dict[str, EventBlocks]
 type EventFolder = dict[str, Events]
 
+# TODO: Write result response, msg box
+# TODO: Atomic writes, tmp file?
+# TODO: catch errors
+
 class EventRepository:
     def __init__(self, parser):
         self.parser: EventParser = parser
