@@ -79,7 +79,7 @@ class EventRepository:
                     continue
             
             start_index = i
-            if "{" in line:
+            if line.count("{") > line.count("}"):
                 _, end_index = self.parser._collect_block(lines, i)
             break
 
