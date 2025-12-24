@@ -315,7 +315,6 @@ class CK3EventApp:
         if self.notebook is not None:
             try:
                 self.current_tab = self.notebook.index("current")
-                print(f"index: {self.current_tab}")
             except Exception:
                 return
         
