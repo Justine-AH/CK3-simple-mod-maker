@@ -60,7 +60,8 @@ class EventRepository:
 
         event_found = False
 
-        start_index, end_index = 0, 0
+        start_index = None
+        end_index = 0
 
         for i, line in enumerate(lines):
             block_match = block_pattern.match(line)
@@ -83,7 +84,7 @@ class EventRepository:
                 _, end_index = self.parser._collect_block(lines, i)
             break
 
-        if start_index == 0:
+        if start_index is None:
             return
 
         block_bool = "=" in new_lines
