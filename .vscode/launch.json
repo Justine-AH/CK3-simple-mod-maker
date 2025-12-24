@@ -8,7 +8,7 @@
             "name": "Python Debugger: CK3 Event Generator",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/src/ck3_event_generator_gui.py",
+            "program": "${workspaceFolder}/src/app.py",
             "console": "integratedTerminal",
             "justMyCode": false,
             "env": {
